@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GudangKu - Manajemen Stok & Riwayat Lengkap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            padding: 24px 20px;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 28px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2edf2;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f6e43, #2b8c5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .btn-primary {
+            background: #1f6e43;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: #0f5536;
+            transform: scale(0.97);
+            box-shadow: 0 4px 10px rgba(31,110,67,0.3);
+        }
+        .btn-secondary {
+            background: #eef2f5;
+            border: 1px solid #cbdde6;
+            padding: 8px 18px;
+            border-radius: 32px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1f5e3e;
+        }
+        .btn-secondary:hover {
+            background: #e2eaf0;
+        }
+        .btn-danger {
+            background: #fff0f0;
+            color: #b91c1c;
+            border: 1px solid #ffcdcd;
+        }
+        .btn-danger:hover {
+            background: #ffe0e0;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Kartu stok */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e6edf2;
+            transition: all 0.2s;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            border-left: 5px solid #2b8c5e;
+            padding-left: 14px;
+            color: #1f3b4c;
+        }
+
+        /* Tabel stok */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9edf2;
+        }
+        th {
+            background-color: #f8fafd;
+            font-weight: 600;
+            color: #2c5a6e;
+        }
+        tr:hover td {
+            background-color: #fafeff;
+        }
+        .badge-stok {
+            font-weight: 700;
+            background: #eef2fa;
+            padding: 4px 10px;
+            border-radius: 40px;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+        .aksi-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: 0.1s;
+        }
+        .btn-addstock {
+            background: #e0f2e9;
+            color: #1f6e43;
+        }
+        .btn-addstock:hover {
+            background: #c8e6d9;
+        }
+        .btn-removestock {
+            background: #ffe9e9;
+            color: #bc3f2e;
+        }
+        .btn-removestock:hover {
+            background: #ffdbdb;
+        }
+        .btn-deleteitem {
+            background: #fee2e2;
+            color: #a61b1b;
+        }
+        .btn-deleteitem:hover {
+            background: #fcc5c5;
+        }
+
+        /* riwayat double column */
+        .history-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 8px;
+        }
+        .history-col {
+            flex: 1;
+            min-width: 320px;
+        }
+        .history-card {
+            background: #fefefe;
+            border-radius: 24px;
+            border: 1px solid #e9edf2;
+            overflow: hidden;
+        }
+        .history-header {
+            background: #f8fafc;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .history-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .history-list {
+            max-height: 380px;
+            overflow-y: auto;
+            padding: 6px 0;
+        }
+        .history-item {
+            padding: 12px 18px;
+            border-bottom: 1px solid #f0f2f5;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .history-check {
+            margin-top: 2px;
+        }
+        .history-content {
+            flex: 1;
+        }
+        .history-time {
+            font-size: 0.7rem;
+            color: #5f7f8c;
+            margin-bottom: 6px;
+        }
+        .history-detail {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 500;
+        }
+        .item-name {
+            font-weight: 700;
+            color: #1f5e4a;
+        }
+        .qty-price {
+            color: #2c3e50;
+        }
+        .note-text {
+            font-size: 0.7rem;
+            color: #738f9c;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 460px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.2s ease;
+        }
+        .modal-content h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            padding: 12px 14px;
+            margin: 8px 0 16px;
+            border: 1px solid #cfdfe8;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            background: #fefefe;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6a8b9c;
+            font-size: 0.75rem;
+        }
+        @media (max-width: 640px) {
+            body { padding: 16px; }
+            th, td { padding: 10px 8px; font-size: 0.8rem; }
+            .btn-icon { padding: 4px 10px; }
+            .history-tools { justify-content: flex-start; }
+        }
+        .select-all-label {
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📦 Sistem Gudang Cek & Pilah</h1>
+        <button class="btn-primary" id="openAddItemModalBtn">+ Tambah Barang Baru</button>
+    </div>
+
+    <!-- Daftar Stok Barang -->
+    <div class="card">
+        <h2>📋 Daftar Barang (Stok Tersedia)</h2>
+        <div class="table-wrapper">
+            <table id="itemsTable">
+                <thead>
+                    <tr><th>Nama Barang</th><th>Stok</th><th>Harga Beli (Rp)</th><th>Harga Jual (Rp)</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                    <tr><td colspan="5" style="text-align:center">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Riwayat Masuk & Keluar dengan kontrol penghapusan -->
+    <div class="history-row">
+        <div class="history-col">
+            <div class="history-card">
+                <div class="history-header">
+                    <span>📥 Riwayat Barang Masuk</span>
+                    <div class="history-tools" id="incomingTools"></div>
+                </div>
+                <div class="history-list" id="incomingHistoryList">
+                    <div class="history-item">Belum ada riwayat</div>
+                </div>
+            </div>
+        </div>
+        <div class="history-col">
+            <div class="history-card">
+                <div class="history-header">
+                    <span>📤 Riwayat Barang Keluar</span>
+                    <div class="history-tools" id="outgoingTools"></div>
+                </div>
+                <div class="history-list" id="outgoingHistoryList">
+                    <div class="history-item">Belum ada riwayat</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>📌 Setiap tambah/kurangi stok tercatat otomatis. Anda dapat menghapus riwayat per item, semua, berdasarkan waktu, atau pilih beberapa.</footer>
+</div>
+
+<!-- MODAL TAMBAH BARANG BARU -->
+<div id="addItemModal" class="modal">
+    <div class="modal-content">
+        <h3>➕ Tambah Barang Baru</h3>
+        <label>Nama Barang</label>
+        <input type="text" id="newItemName" placeholder="Contoh: Besi Hollow">
+        <label>Stok Awal</label>
+        <input type="number" id="newItemStock" value="0" min="0">
+        <label>Harga Beli (Rp)</label>
+        <input type="number" id="newItemBuyPrice" value="0" min="0">
+        <label>Harga Jual (Rp)</label>
+        <input type="number" id="newItemSellPrice" value="0" min="0">
+        <div class="modal-actions">
+            <button class="btn-secondary" id="closeAddModal">Batal</button>
+            <button class="btn-primary" id="confirmAddItem">Simpan Barang</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH STOK (BARANG MASUK) -->
+<div id="addStockModal" class="modal">
+    <div class="modal-content">
+        <h3>➕ Tambah Stok Masuk</h3>
+        <p id="addStockItemName" style="font-weight:500; background:#f0f5f9; padding:8px; border-radius:20px;"></p>
+        <label>Jumlah Tambahan</label>
+        <input type="number" id="addStockQty" min="1" value="1">
+        <label>Catatan (opsional)</label>
+        <textarea id="addStockNote" rows="2" placeholder="contoh: restock supplier"></textarea>
+        <div class="modal-actions">
+            <button class="btn-secondary" id="closeAddStockModal">Batal</button>
+            <button class="btn-primary" id="confirmAddStock">Tambah Stok</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KURANGI STOK (BARANG KELUAR) -->
+<div id="removeStockModal" class="modal">
+    <div class="modal-content">
+        <h3>➖ Kurangi Stok (Keluar)</h3>
+        <p id="removeStockItemName" style="font-weight:500; background:#fff0f0; padding:8px; border-radius:20px;"></p>
+        <label>Jumlah Pengurangan</label>
+        <input type="number" id="removeStockQty" min="1" value="1">
+        <label>Catatan (opsional)</label>
+        <textarea id="removeStockNote" rows="2" placeholder="contoh: penjualan, rusak"></textarea>
+        <div class="modal-actions">
+            <button class="btn-secondary" id="closeRemoveStockModal">Batal</button>
+            <button class="btn-danger" id="confirmRemoveStock">Kurangi Stok</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ----- STORAGE KEYS -----
+    const STORAGE_ITEMS = "warehouse_items";
+    const STORAGE_INCOMING = "incoming_history";
+    const STORAGE_OUTGOING = "outgoing_history";
+
+    // Data global
+    let items = [];
+    let incomingHistory = [];
+    let outgoingHistory = [];
+
+    // Helper: simpan ke localStorage
+    function persistData() {
+        localStorage.setItem(STORAGE_ITEMS, JSON.stringify(items));
+        localStorage.setItem(STORAGE_INCOMING, JSON.stringify(incomingHistory));
+        localStorage.setItem(STORAGE_OUTGOING, JSON.stringify(outgoingHistory));
+    }
+
+    function genId() {
+        return Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+    }
+
+    function formatRupiah(value) {
+        return new Intl.NumberFormat('id-ID').format(value);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Render Tabel Utama + Tombol Hapus Barang
+    function renderItemsTable() {
+        const tbody = document.getElementById('itemsTableBody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">✨ Belum ada barang. Klik "Tambah Barang Baru"</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map(item => `
+            <tr>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td><span class="badge-stok">${item.stock} pcs</span></td>
+                <td>Rp ${formatRupiah(item.buyPrice)}</td>
+                <td>Rp ${formatRupiah(item.sellPrice)}</td>
+                <td class="aksi-group">
+                    <button class="btn-icon btn-addstock" data-id="${item.id}" data-action="addStock">➕ Tambah Stok</button>
+                    <button class="btn-icon btn-removestock" data-id="${item.id}" data-action="removeStock">➖ Kurangi</button>
+                    <button class="btn-icon btn-deleteitem" data-id="${item.id}" data-action="deleteItem">🗑 Hapus</button>
+                </td>
+            </tr>
+        `).join('');
+
+        // event listeners untuk aksi
+        document.querySelectorAll('button[data-action="addStock"]').forEach(btn => {
+            btn.addEventListener('click', (e) => openAddStockModal(btn.getAttribute('data-id')));
+        });
+        document.querySelectorAll('button[data-action="removeStock"]').forEach(btn => {
+            btn.addEventListener('click', (e) => openRemoveStockModal(btn.getAttribute('data-id')));
+        });
+        document.querySelectorAll('button[data-action="deleteItem"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                if (confirm("Hapus barang ini? Semua riwayat terkait juga akan dihapus.")) {
+                    deleteItemAndHistory(id);
+                }
+            });
+        });
+    }
+
+    // Hapus barang beserta riwayat masuk & keluar yang terkait
+    function deleteItemAndHistory(itemId) {
+        items = items.filter(i => i.id !== itemId);
+        incomingHistory = incomingHistory.filter(rec => rec.itemId !== itemId);
+        outgoingHistory = outgoingHistory.filter(rec => rec.itemId !== itemId);
+        persistData();
+        fullRender();
+    }
+
+    // ----- FUNGSI PENGHAPUSAN RIWAYAT (untuk incoming/outgoing) -----
+    function filterHistoryByTimeRange(history, range) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const weekAgo = new Date(now);
+        weekAgo.setDate(now.getDate() - 7);
+        const monthAgo = new Date(now);
+        monthAgo.setMonth(now.getMonth() - 1);
+
+        if (range === 'today') {
+            return history.filter(entry => new Date(entry.date) >= todayStart);
+        } else if (range === 'week') {
+            return history.filter(entry => new Date(entry.date) >= weekAgo);
+        } else if (range === 'month') {
+            return history.filter(entry => new Date(entry.date) >= monthAgo);
+        }
+        return history;
+    }
+
+    function deleteSelectedHistory(type, selectedIds) {
+        if (!selectedIds.length) return;
+        if (type === 'incoming') {
+            incomingHistory = incomingHistory.filter(entry => !selectedIds.includes(entry.id));
+        } else {
+            outgoingHistory = outgoingHistory.filter(entry => !selectedIds.includes(entry.id));
+        }
+        persistData();
+        fullRender();
+    }
+
+    function deleteAllHistory(type) {
+        if (type === 'incoming') {
+            incomingHistory = [];
+        } else {
+            outgoingHistory = [];
+        }
+        persistData();
+        fullRender();
+    }
+
+    function deleteHistoryByTimeRange(type, range) {
+        let history = type === 'incoming' ? [...incomingHistory] : [...outgoingHistory];
+        const toKeep = history.filter(entry => {
+            const entryDate = new Date(entry.date);
+            const now = new Date();
+            if (range === 'today') {
+                const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                return entryDate < todayStart;
+            } else if (range === 'week') {
+                const weekAgo = new Date(now);
+                weekAgo.setDate(now.getDate() - 7);
+                return entryDate < weekAgo;
+            } else if (range === 'month') {
+                const monthAgo = new Date(now);
+                monthAgo.setMonth(now.getMonth() - 1);
+                return entryDate < monthAgo;
+            }
+            return true;
+        });
+        if (type === 'incoming') {
+            incomingHistory = toKeep;
+        } else {
+            outgoingHistory = toKeep;
+        }
+        persistData();
+        fullRender();
+    }
+
+    // Render riwayat dengan checkbox dan toolbar
+    function renderIncomingHistory() {
+        const container = document.getElementById('incomingHistoryList');
+        const toolsDiv = document.getElementById('incomingTools');
+        if (!incomingHistory.length) {
+            container.innerHTML = '<div class="history-item">📭 Belum ada barang masuk</div>';
+            toolsDiv.innerHTML = '';
+            return;
+        }
+        // urutkan dari terbaru
+        const sorted = [...incomingHistory].reverse();
+        container.innerHTML = sorted.map(entry => `
+            <div class="history-item" data-id="${entry.id}">
+                <div class="history-check">
+                    <input type="checkbox" class="history-checkbox" value="${entry.id}">
+                </div>
+                <div class="history-content">
+                    <div class="history-time">🕒 ${new Date(entry.date).toLocaleString('id-ID')}</div>
+                    <div class="history-detail">
+                        <span class="item-name">📦 ${escapeHtml(entry.itemName)}</span>
+                        <span class="qty-price">➕ ${entry.quantity} pcs  |  Rp ${formatRupiah(entry.price)}</span>
+                    </div>
+                    ${entry.note ? `<div class="note-text">📝 Catatan: ${escapeHtml(entry.note)}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+        // Toolbar kontrol
+        toolsDiv.innerHTML = `
+            <button class="btn-secondary btn-sm" id="delAllIncoming">Hapus Semua</button>
+            <button class="btn-secondary btn-sm" id="delTodayIncoming">Hari Ini</button>
+            <button class="btn-secondary btn-sm" id="delWeekIncoming">1 Minggu</button>
+            <button class="btn-secondary btn-sm" id="delMonthIncoming">1 Bulan</button>
+            <button class="btn-danger btn-sm" id="delSelectedIncoming">Hapus</button>
+            <label class="select-all-label"><input type="checkbox" id="selectAllIncoming"> Pilih Semua</label>
+        `;
+        // event listeners
+        document.getElementById('delAllIncoming').onclick = () => {
+            if (confirm('Hapus SEMUA riwayat barang masuk?')) deleteAllHistory('incoming');
+        };
+        document.getElementById('delTodayIncoming').onclick = () => {
+            if (confirm('Hapus riwayat barang masuk selain HARI INI?')) deleteHistoryByTimeRange('incoming', 'today');
+        };
+        document.getElementById('delWeekIncoming').onclick = () => {
+            if (confirm('Hapus riwayat barang masuk lebih dari 1 MINGGU yang lalu?')) deleteHistoryByTimeRange('incoming', 'week');
+        };
+        document.getElementById('delMonthIncoming').onclick = () => {
+            if (confirm('Hapus riwayat barang masuk lebih dari 1 BULAN yang lalu?')) deleteHistoryByTimeRange('incoming', 'month');
+        };
+        document.getElementById('delSelectedIncoming').onclick = () => {
+            const checked = document.querySelectorAll('#incomingHistoryList .history-checkbox:checked');
+            const ids = Array.from(checked).map(cb => cb.value);
+            if (ids.length === 0) return alert('Pilih minimal satu riwayat.');
+            if (confirm(`Hapus ${ids.length} riwayat terpilih?`)) deleteSelectedHistory('incoming', ids);
+        };
+        const selectAllCb = document.getElementById('selectAllIncoming');
+        selectAllCb.onclick = (e) => {
+            const allCbs = document.querySelectorAll('#incomingHistoryList .history-checkbox');
+            allCbs.forEach(cb => cb.checked = e.target.checked);
+        };
+    }
+
+    function renderOutgoingHistory() {
+        const container = document.getElementById('outgoingHistoryList');
+        const toolsDiv = document.getElementById('outgoingTools');
+        if (!outgoingHistory.length) {
+            container.innerHTML = '<div class="history-item">📭 Belum ada barang keluar</div>';
+            toolsDiv.innerHTML = '';
+            return;
+        }
+        const sorted = [...outgoingHistory].reverse();
+        container.innerHTML = sorted.map(entry => `
+            <div class="history-item" data-id="${entry.id}">
+                <div class="history-check">
+                    <input type="checkbox" class="history-checkbox" value="${entry.id}">
+                </div>
+                <div class="history-content">
+                    <div class="history-time">🕒 ${new Date(entry.date).toLocaleString('id-ID')}</div>
+                    <div class="history-detail">
+                        <span class="item-name">📤 ${escapeHtml(entry.itemName)}</span>
+                        <span class="qty-price">➖ ${entry.quantity} pcs  |  Rp ${formatRupiah(entry.price)}</span>
+                    </div>
+                    ${entry.note ? `<div class="note-text">📝 Catatan: ${escapeHtml(entry.note)}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+
+        toolsDiv.innerHTML = `
+            <button class="btn-secondary btn-sm" id="delAllOutgoing">Hapus Semua</button>
+            <button class="btn-secondary btn-sm" id="delTodayOutgoing">Hari Ini</button>
+            <button class="btn-secondary btn-sm" id="delWeekOutgoing">1 Minggu</button>
+            <button class="btn-secondary btn-sm" id="delMonthOutgoing">1 Bulan</button>
+            <button class="btn-danger btn-sm" id="delSelectedOutgoing">Hapus</button>
+            <label class="select-all-label"><input type="checkbox" id="selectAllOutgoing"> Pilih Semua</label>
+        `;
+        document.getElementById('delAllOutgoing').onclick = () => {
+            if (confirm('Hapus SEMUA riwayat barang keluar?')) deleteAllHistory('outgoing');
+        };
+        document.getElementById('delTodayOutgoing').onclick = () => {
+            if (confirm('Hapus riwayat barang keluar selain HARI INI?')) deleteHistoryByTimeRange('outgoing', 'today');
+        };
+        document.getElementById('delWeekOutgoing').onclick = () => {
+            if (confirm('Hapus riwayat barang keluar lebih dari 1 MINGGU yang lalu?')) deleteHistoryByTimeRange('outgoing', 'week');
+        };
+        document.getElementById('delMonthOutgoing').onclick = () => {
+            if (confirm('Hapus riwayat barang keluar lebih dari 1 BULAN yang lalu?')) deleteHistoryByTimeRange('outgoing', 'month');
+        };
+        document.getElementById('delSelectedOutgoing').onclick = () => {
+            const checked = document.querySelectorAll('#outgoingHistoryList .history-checkbox:checked');
+            const ids = Array.from(checked).map(cb => cb.value);
+            if (ids.length === 0) return alert('Pilih minimal satu riwayat.');
+            if (confirm(`Hapus ${ids.length} riwayat terpilih?`)) deleteSelectedHistory('outgoing', ids);
+        };
+        const selectAllCb = document.getElementById('selectAllOutgoing');
+        selectAllCb.onclick = (e) => {
+            const allCbs = document.querySelectorAll('#outgoingHistoryList .history-checkbox');
+            allCbs.forEach(cb => cb.checked = e.target.checked);
+        };
+    }
+
+    function fullRender() {
+        renderItemsTable();
+        renderIncomingHistory();
+        renderOutgoingHistory();
+    }
+
+    // ----- FUNGSI BARANG DAN STOK -----
+    function addNewItem(name, stockQty, buyPrice, sellPrice) {
+        if (!name.trim()) throw new Error("Nama barang wajib diisi");
+        if (stockQty < 0) stockQty = 0;
+        const newId = genId();
+        const newItem = {
+            id: newId,
+            name: name.trim(),
+            stock: Number(stockQty),
+            buyPrice: Number(buyPrice),
+            sellPrice: Number(sellPrice)
+        };
+        items.push(newItem);
+        if (stockQty > 0) {
+            incomingHistory.push({
+                id: genId(),
+                itemId: newId,
+                itemName: newItem.name,
+                quantity: stockQty,
+                price: newItem.buyPrice,
+                date: new Date().toISOString(),
+                note: "Penambahan awal (barang baru)"
+            });
+        } else {
+            incomingHistory.push({
+                id: genId(),
+                itemId: newId,
+                itemName: newItem.name,
+                quantity: 0,
+                price: newItem.buyPrice,
+                date: new Date().toISOString(),
+                note: "Item dibuat dengan stok 0"
+            });
+        }
+        persistData();
+        fullRender();
+    }
+
+    function addStockToItem(itemId, quantity, note) {
+        if (quantity <= 0) throw new Error("Jumlah tambahan > 0");
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) throw new Error("Item tidak ditemukan");
+        const item = items[itemIndex];
+        items[itemIndex].stock = item.stock + quantity;
+        incomingHistory.push({
+            id: genId(),
+            itemId: item.id,
+            itemName: item.name,
+            quantity: quantity,
+            price: item.buyPrice,
+            date: new Date().toISOString(),
+            note: note ? note.trim() : "Tambah stok"
+        });
+        persistData();
+        fullRender();
+    }
+
+    function removeStockFromItem(itemId, quantity, note) {
+        if (quantity <= 0) throw new Error("Jumlah pengurangan > 0");
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) throw new Error("Item tidak ditemukan");
+        const item = items[itemIndex];
+        if (item.stock < quantity) throw new Error(`Stok tidak mencukupi! Tersedia: ${item.stock}`);
+        items[itemIndex].stock = item.stock - quantity;
+        outgoingHistory.push({
+            id: genId(),
+            itemId: item.id,
+            itemName: item.name,
+            quantity: quantity,
+            price: item.sellPrice,
+            date: new Date().toISOString(),
+            note: note ? note.trim() : "Pengurangan stok"
+        });
+        persistData();
+        fullRender();
+    }
+
+    // Modal handlers
+    let currentItemIdForStock = null, currentItemIdForRemove = null;
+
+    function openAddStockModal(itemId) {
+        const item = items.find(i => i.id === itemId);
+        if (!item) return;
+        currentItemIdForStock = itemId;
+        document.getElementById('addStockItemName').innerText = `📦 ${item.name} | Stok: ${item.stock} pcs | Beli: Rp ${formatRupiah(item.buyPrice)}`;
+        document.getElementById('addStockQty').value = 1;
+        document.getElementById('addStockNote').value = '';
+        document.getElementById('addStockModal').style.display = 'flex';
+    }
+    function closeAddStockModal() { document.getElementById('addStockModal').style.display = 'none'; currentItemIdForStock = null; }
+    function openRemoveStockModal(itemId) {
+        const item = items.find(i => i.id === itemId);
+        if (!item) return;
+        currentItemIdForRemove = itemId;
+        document.getElementById('removeStockItemName').innerHTML = `📦 ${item.name} | Stok: ${item.stock} pcs | Jual: Rp ${formatRupiah(item.sellPrice)}`;
+        document.getElementById('removeStockQty').value = 1;
+        document.getElementById('removeStockNote').value = '';
+        document.getElementById('removeStockModal').style.display = 'flex';
+    }
+    function closeRemoveStockModal() { document.getElementById('removeStockModal').style.display = 'none'; currentItemIdForRemove = null; }
+
+    function confirmAddStockHandler() {
+        if (!currentItemIdForStock) return;
+        const qty = parseInt(document.getElementById('addStockQty').value, 10);
+        const note = document.getElementById('addStockNote').value;
+        if (isNaN(qty) || qty <= 0) return alert("Jumlah harus > 0");
+        try { addStockToItem(currentItemIdForStock, qty, note); closeAddStockModal(); } catch(e) { alert(e.message); }
+    }
+    function confirmRemoveStockHandler() {
+        if (!currentItemIdForRemove) return;
+        const qty = parseInt(document.getElementById('removeStockQty').value, 10);
+        const note = document.getElementById('removeStockNote').value;
+        if (isNaN(qty) || qty <= 0) return alert("Jumlah harus > 0");
+        try { removeStockFromItem(currentItemIdForRemove, qty, note); closeRemoveStockModal(); } catch(e) { alert(e.message); }
+    }
+
+    // Modal tambah barang
+    function showAddItemModal() { document.getElementById('addItemModal').style.display = 'flex'; }
+    function closeAddItemModal() { document.getElementById('addItemModal').style.display = 'none'; }
+    function confirmAddItemHandler() {
+        const name = document.getElementById('newItemName').value.trim();
+        const stock = parseInt(document.getElementById('newItemStock').value, 10);
+        const buyPrice = parseInt(document.getElementById('newItemBuyPrice').value, 10);
+        const sellPrice = parseInt(document.getElementById('newItemSellPrice').value, 10);
+        if (!name) return alert("Nama barang wajib");
+        if (isNaN(stock) || stock < 0) return alert("Stok awal harus angka >=0");
+        if (isNaN(buyPrice) || buyPrice < 0) return alert("Harga beli valid");
+        if (isNaN(sellPrice) || sellPrice < 0) return alert("Harga jual valid");
+        addNewItem(name, stock, buyPrice, sellPrice);
+        closeAddItemModal();
+    }
+
+    // Load data awal / demo
+    function loadFromStorage() {
+        const storedItems = localStorage.getItem(STORAGE_ITEMS);
+        const storedIncoming = localStorage.getItem(STORAGE_INCOMING);
+        const storedOutgoing = localStorage.getItem(STORAGE_OUTGOING);
+        if (storedItems) items = JSON.parse(storedItems);
+        if (storedIncoming) incomingHistory = JSON.parse(storedIncoming);
+        if (storedOutgoing) outgoingHistory = JSON.parse(storedOutgoing);
+        if (!items.length) {
+            // data demo
+            addNewItem("Besi Beton 10mm", 120, 14500, 18000);
+            addNewItem("Semen Tiga Roda", 85, 54000, 67000);
+            addNewItem("Paku Kayu 5cm", 500, 8000, 12500);
+            const besi = items.find(i => i.name === "Besi Beton 10mm");
+            if (besi) addStockToItem(besi.id, 40, "Restock tambahan");
+            const semen = items.find(i => i.name === "Semen Tiga Roda");
+            if (semen) removeStockFromItem(semen.id, 5, "Penjualan proyek A");
+        }
+        fullRender();
+    }
+
+    // Inisialisasi event
+    window.onload = () => {
+        loadFromStorage();
+        document.getElementById('openAddItemModalBtn').addEventListener('click', showAddItemModal);
+        document.getElementById('closeAddModal').addEventListener('click', closeAddItemModal);
+        document.getElementById('confirmAddItem').addEventListener('click', confirmAddItemHandler);
+        document.getElementById('closeAddStockModal').addEventListener('click', closeAddStockModal);
+        document.getElementById('confirmAddStock').addEventListener('click', confirmAddStockHandler);
+        document.getElementById('closeRemoveStockModal').addEventListener('click', closeRemoveStockModal);
+        document.getElementById('confirmRemoveStock').addEventListener('click', confirmRemoveStockHandler);
+        window.addEventListener('click', (e) => { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; });
+    };
+</script>
+</body>
+</html>
